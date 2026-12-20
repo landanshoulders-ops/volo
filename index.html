@@ -1,1 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Default Tab Cloak -->
+  <title>StudyChase - Social Studies Math Science Language Arts Spanish French & More</title>
+  <link id="favicon" rel="icon" type="image/png" href="https://google.com" />
+
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --surface: #18181c;
+      --border: #26262c;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Top Navigation */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px 32px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(15, 15, 17, 0.9); backdrop-filter: blur(10px); z-index: 10;
+    }
+    .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; }
+    .nav-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    button {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem; transition: 0.15s;
+    }
+    button:hover, button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .cloak-btn { border-color: var(--accent); color: #c7d2fe; }
+    .cloak-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Media Grid */
+    main { max-width: 1200px; margin: 32px auto; padding: 0 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .thumb {
+      height: 140px; background: #222228; display: flex; align-items: center;
+      justify-content: center; color: var(--muted); font-size: 0.85rem;
+    }
+    .card-body { padding: 14px; }
+    .tag { font-size: 0.72rem; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    .card-title { font-size: 1rem; margin-top: 4px; font-weight: 600; }
+
+    /* Cloak Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 480px; padding: 24px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .preset-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 10px; text-align: left; font-size: 0.85rem;
+    }
+    .preset-item img { width: 18px; height: 18px; border-radius: 4px; }
+    .hint { margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Volo</div>
+    <div class="nav-group">
+      <button class="active" onclick="filterMedia('all', this)">All</button>
+      <button onclick="filterMedia('movies', this)">Movies & TV</button>
+      <button onclick="filterMedia('games', this)">Games</button>
+      <button onclick="filterMedia('music', this)">Music</button>
+      <button class="cloak-btn" onclick="toggleModal(true)">Tab Cloak</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="mediaGrid">
+      <div class="card" data-category="movies">
+        <div class="thumb">2:3 Poster Slot</div>
+        <div class="card-body"><span class="tag">Movies & TV</span><div class="card-title">Featured Film</div></div>
+      </div>
+      <div class="card" data-category="games">
+        <div class="thumb">16:9 Cover Slot</div>
+        <div class="card-body"><span class="tag">Games</span><div class="card-title">Featured Game</div></div>
+      </div>
+      <div class="card" data-category="music">
+        <div class="thumb">1:1 Album Art</div>
+        <div class="card-body"><span class="tag">Music</span><div class="card-title">Featured Album</div></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Tab Cloak Selector Modal -->
+  <div class="modal-backdrop" id="cloakModal" onclick="if(event.target === this) toggleModal(false)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Tab Cloak Presets</h3>
+        <button onclick="toggleModal(false)">Close</button>
+      </div>
+      <div class="preset-grid" id="presetList"></div>
+      <p class="hint">Tip: Press <strong>`</strong> (backtick) anytime for an instant redirect to Google.</p>
+    </div>
+  </div>
+
+  <script>
+    const CLOAK_PRESETS = [
+      { name: "StudyChase (Default)", title: "StudyChase - Social Studies Math Science Language Arts Spanish French & More", domain: "khanacademy.org" },
+      { name: "Clever", title: "Clever | Portal", domain: "clever.com" },
+      { name: "Google", title: "Google", domain: "google.com" },
+      { name: "McGraw Hill", title: "McGraw Hill", domain: "mheducation.com" },
+      { name: "IXL", title: "IXL | Math, Language Arts, Science, Social Studies, and Spanish", domain: "ixl.com" },
+      { name: "Flocabulary", title: "Flocabulary - Educational Hip-Hop", domain: "flocabulary.com" },
+      { name: "Google Docs", title: "Google Docs", domain: "https://google.com" },
+      { name: "Google Drive", title: "My Drive - Google Drive", domain: "https://google.com" },
+      { name: "Canvas", title: "Dashboard", domain: "instructure.com" },
+      { name: "Wikipedia", title: "Wikipedia", domain: "wikipedia.org" },
+      { name: "Khan Academy", title: "Dashboard | Khan Academy", domain: "khanacademy.org" },
+      { name: "Quizlet", title: "Learning tools, flashcards, and textbook solutions | Quizlet", domain: "quizlet.com" }
+    ];
+
+    function applyCloak(title, domain) {
+      document.title = title;
+      const iconUrl = `https://google.com{domain}&sz=64`;
+      document.getElementById("favicon").href = iconUrl;
+      localStorage.setItem("volo_cloak", JSON.stringify({ title, domain }));
+    }
+
+    // Build preset buttons with live favicons
+    const presetList = document.getElementById("presetList");
+    CLOAK_PRESETS.forEach(preset => {
+      const btn = document.createElement("button");
+      btn.className = "preset-item";
+      btn.innerHTML = `<img src="https://google.com{preset.domain}&sz=64" alt=""> <span>${preset.name}</span>`;
+      btn.onclick = () => {
+        applyCloak(preset.title, preset.domain);
+        toggleModal(false);
+      };
+      presetList.appendChild(btn);
+    });
+
+    // Restore saved cloak on page load
+    const saved = localStorage.getItem("volo_cloak");
+    if (saved) {
+      const { title, domain } = JSON.parse(saved);
+      applyCloak(title, domain);
+    }
+
+    function toggleModal(show) {
+      document.getElementById("cloakModal").classList.toggle("open", show);
+    }
+
+    function filterMedia(category, btn) {
+      document.querySelectorAll(".nav-group button:not(.cloak-btn)").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".card").forEach(card => {
+        card.style.display = (category === "all" || card.dataset.category === category) ? "block" : "none";
+      });
+    }
+
+    // Quick panic redirect key (`)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "`") window.location.replace("https://google.com");
+    });
+  </script>
+</body>
+</html>
 
