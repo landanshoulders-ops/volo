@@ -284,4 +284,13 @@
 
 </body>
 </html>
+  <script>
+    // Automatically locks the game/video player iframe so it can't open uncloaked tabs
+    const frame = document.getElementById("videoFrame");
+    if (frame) {
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock");
+    }
+  </script>
+</body>
+</html>
 
