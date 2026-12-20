@@ -1,189 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Default Tab Cloak -->
-  <title>StudyChase - Social Studies Math Science Language Arts Spanish French & More</title>
-  <link id="favicon" rel="icon" type="image/png" href="https://google.com" />
-
-  <style>
-    :root {
-      --bg: #0f0f11;
-      --surface: #18181c;
-      --border: #26262c;
-      --text: #f4f4f6;
-      --muted: #9ca3af;
-      --accent: #6366f1;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
-
-    /* Top Navigation */
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 18px 32px; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; background: rgba(15, 15, 17, 0.9); backdrop-filter: blur(10px); z-index: 10;
-    }
-    .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.5px; }
-    .nav-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
-    button {
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem; transition: 0.15s;
-    }
-    button:hover, button.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .cloak-btn { border-color: var(--accent); color: #c7d2fe; }
-    .cloak-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* Media Grid */
-    main { max-width: 1200px; margin: 32px auto; padding: 0 24px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; transition: transform 0.2s;
-    }
-    .card:hover { transform: translateY(-4px); }
-    .thumb {
-      height: 140px; background: #222228; display: flex; align-items: center;
-      justify-content: center; color: var(--muted); font-size: 0.85rem;
-    }
-    .card-body { padding: 14px; }
-    .tag { font-size: 0.72rem; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-    .card-title { font-size: 1rem; margin-top: 4px; font-weight: 600; }
-
-    /* Cloak Modal */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
-      align-items: center; justify-content: center; z-index: 50; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 480px; padding: 24px;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .preset-item {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      border-radius: 10px; text-align: left; font-size: 0.85rem;
-    }
-    .preset-item img { width: 18px; height: 18px; border-radius: 4px; }
-    .hint { margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="logo">Volo</div>
-    <div class="nav-group">
-      <button class="active" onclick="filterMedia('all', this)">All</button>
-      <button onclick="filterMedia('movies', this)">Movies & TV</button>
-      <button onclick="filterMedia('games', this)">Games</button>
-      <button onclick="filterMedia('music', this)">Music</button>
-      <button class="cloak-btn" onclick="toggleModal(true)">Tab Cloak</button>
-    </div>
-  </header>
-
-  <main>
-    <div class="grid" id="mediaGrid">
-      <div class="card" data-category="movies">
-        <div class="thumb">2:3 Poster Slot</div>
-        <div class="card-body"><span class="tag">Movies & TV</span><div class="card-title">Featured Film</div></div>
-      </div>
-      <div class="card" data-category="games">
-        <div class="thumb">16:9 Cover Slot</div>
-        <div class="card-body"><span class="tag">Games</span><div class="card-title">Featured Game</div></div>
-      </div>
-      <div class="card" data-category="music">
-        <div class="thumb">1:1 Album Art</div>
-        <div class="card-body"><span class="tag">Music</span><div class="card-title">Featured Album</div></div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Tab Cloak Selector Modal -->
-  <div class="modal-backdrop" id="cloakModal" onclick="if(event.target === this) toggleModal(false)">
-    <div class="modal">
-      <div class="modal-header">
-        <h3>Tab Cloak Presets</h3>
-        <button onclick="toggleModal(false)">Close</button>
-      </div>
-      <div class="preset-grid" id="presetList"></div>
-      <p class="hint">Tip: Press <strong>`</strong> (backtick) anytime for an instant redirect to Google.</p>
-    </div>
-  </div>
-
-  <script>
-    const CLOAK_PRESETS = [
-      { name: "StudyChase (Default)", title: "StudyChase - Social Studies Math Science Language Arts Spanish French & More", domain: "khanacademy.org" },
-      { name: "Clever", title: "Clever | Portal", domain: "clever.com" },
-      { name: "Google", title: "Google", domain: "google.com" },
-      { name: "McGraw Hill", title: "McGraw Hill", domain: "mheducation.com" },
-      { name: "IXL", title: "IXL | Math, Language Arts, Science, Social Studies, and Spanish", domain: "ixl.com" },
-      { name: "Flocabulary", title: "Flocabulary - Educational Hip-Hop", domain: "flocabulary.com" },
-      { name: "Google Docs", title: "Google Docs", domain: "https://google.com" },
-      { name: "Google Drive", title: "My Drive - Google Drive", domain: "https://google.com" },
-      { name: "Canvas", title: "Dashboard", domain: "instructure.com" },
-      { name: "Wikipedia", title: "Wikipedia", domain: "wikipedia.org" },
-      { name: "Khan Academy", title: "Dashboard | Khan Academy", domain: "khanacademy.org" },
-      { name: "Quizlet", title: "Learning tools, flashcards, and textbook solutions | Quizlet", domain: "quizlet.com" }
-    ];
-
-    function applyCloak(title, domain) {
-      document.title = title;
-      const iconUrl = `https://google.com{domain}&sz=64`;
-      document.getElementById("favicon").href = iconUrl;
-      localStorage.setItem("volo_cloak", JSON.stringify({ title, domain }));
-    }
-
-    // Build preset buttons with live favicons
-    const presetList = document.getElementById("presetList");
-    CLOAK_PRESETS.forEach(preset => {
-      const btn = document.createElement("button");
-      btn.className = "preset-item";
-      btn.innerHTML = `<img src="https://google.com{preset.domain}&sz=64" alt=""> <span>${preset.name}</span>`;
-      btn.onclick = () => {
-        applyCloak(preset.title, preset.domain);
-        toggleModal(false);
-      };
-      presetList.appendChild(btn);
-    });
-
-    // Restore saved cloak on page load
-    const saved = localStorage.getItem("volo_cloak");
-    if (saved) {
-      const { title, domain } = JSON.parse(saved);
-      applyCloak(title, domain);
-    }
-
-    function toggleModal(show) {
-      document.getElementById("cloakModal").classList.toggle("open", show);
-    }
-
-    function filterMedia(category, btn) {
-      document.querySelectorAll(".nav-group button:not(.cloak-btn)").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".card").forEach(card => {
-        card.style.display = (category === "all" || card.dataset.category === category) ? "block" : "none";
-      });
-    }
-
-    // Quick panic redirect key (`)
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "`") window.location.replace("https://google.com");
-    });
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stream Hub</title>
+  <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
   <style>
+    * { box-sizing: border-box; }
     body {
       background-color: #111;
       color: #fff;
@@ -191,11 +14,78 @@
       margin: 0;
       padding: 20px;
     }
+    /* Top Header & Clickable Navigation Tabs */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #262626;
+    }
+    .brand-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0 10px 0 0;
+      font-size: 22px;
+      color: #16A085;
+    }
+    .nav-btn {
+      background: #1c1c1c;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: #16A085;
+      border-color: #16A085;
+      color: #fff;
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+    #search-input {
+      background: #1c1c1c;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 220px;
+      font-size: 14px;
+    }
+    #search-btn {
+      background: #16A085;
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    /* Tab Sections */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
     h2 {
-      margin-top: 30px;
+      margin-top: 24px;
       border-left: 4px solid #16A085;
       padding-left: 10px;
     }
+    /* Poster Cards Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -209,19 +99,17 @@
       text-decoration: none;
       color: #fff;
       transition: transform 0.2s;
+      display: block;
     }
-    .card:hover {
-      transform: scale(1.05);
-    }
+    .card:hover { transform: scale(1.04); }
     .card img {
       width: 100%;
       aspect-ratio: 2 / 3;
       object-fit: cover;
       display: block;
+      background: #222;
     }
-    .card-info {
-      padding: 10px;
-    }
+    .card-info { padding: 10px; }
     .card-title {
       font-size: 14px;
       font-weight: bold;
@@ -230,45 +118,157 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .card-meta {
-      font-size: 12px;
+    .card-meta { font-size: 12px; color: #aaa; }
+
+    /* Settings Modal & Cloak Picker */
+    #settings-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #settings-modal.open { display: flex; }
+    .modal-box {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #2c2c2c;
+      padding-bottom: 10px;
+    }
+    .modal-header h3 { margin: 0; color: #16A085; }
+    .close-modal {
+      background: none;
+      border: none;
       color: #aaa;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .cloak-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .cloak-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #242424;
+      border: 1px solid #3a3a3a;
+      color: #fff;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      text-align: left;
+    }
+    .cloak-option:hover, .cloak-option.selected {
+      border-color: #16A085;
+      background: #1f332f;
+    }
+    .cloak-option img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
     }
   </style>
 </head>
 <body>
 
-  <h2>Trending Movies</h2>
-  <div id="movies-grid" class="grid"></div>
+  <header>
+    <div class="brand-nav">
+      <h1>Stream Hub</h1>
+      <button type="button" class="nav-btn active" data-tab="all">Home</button>
+      <button type="button" class="nav-btn" data-tab="movies">Movies</button>
+      <button type="button" class="nav-btn" data-tab="tv">TV Shows</button>
+      <a href="proxy.html" class="nav-btn">Proxy</a>
+      <button type="button" class="nav-btn" id="about-blank-btn">about:blank</button>
+      <button type="button" class="nav-btn" id="open-settings-btn">⚙️ Settings</button>
+    </div>
 
-  <h2>Trending TV Shows</h2>
-  <div id="tv-grid" class="grid"></div>
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Search movies or TV...">
+      <button type="button" id="search-btn">Search</button>
+    </div>
+  </header>
+
+  <!-- Search Results Section -->
+  <div id="search-section" class="tab-section">
+    <h2>Search Results</h2>
+    <div id="search-grid" class="grid"></div>
+  </div>
+
+  <!-- Movies Section -->
+  <div id="movies-section" class="tab-section active">
+    <h2>Trending Movies</h2>
+    <div id="movies-grid" class="grid"></div>
+  </div>
+
+  <!-- TV Shows Section -->
+  <div id="tv-section" class="tab-section active">
+    <h2>Trending TV Shows</h2>
+    <div id="tv-grid" class="grid"></div>
+  </div>
+
+  <!-- Settings Modal (Tab Cloak Inside Settings) -->
+  <div id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⚙️ Settings — Tab Cloak</h3>
+        <button type="button" class="close-modal" id="close-settings-btn">✕</button>
+      </div>
+      <p style="font-size: 13px; color: #bbb; margin-top: 0;">
+        Choose a cloak below to change the browser tab title and icon:
+      </p>
+      <div class="cloak-grid" id="cloak-list"></div>
+    </div>
+  </div>
 
   <script>
+    // ==========================================
+    // 1. TMDB API SETUP (Paste your key below)
+    // ==========================================
     const API_KEY = 68ea76607107b7d940aa4c8d5a8414ad
     const IMG_BASE = "https://tmdb.org";
+    const FALLBACK_POSTER = "https://placeholder.com";
 
-    async function loadCards(type, containerId) {
-      const res = await fetch(`https://themoviedb.org{type}/week?api_key=${API_KEY}`);
-      const data = await res.json();
-      const grid = document.getElementById(containerId);
+    function renderCards(items, grid, forcedType = null) {
+      grid.innerHTML = "";
+      if (!items || items.length === 0) {
+        grid.innerHTML = "<p style='color:#aaa;'>No titles found. Check your TMDB API key.</p>";
+        return;
+      }
 
-      data.results.forEach(item => {
-        if (!item.poster_path) return;
+      items.forEach(item => {
+        const type = forcedType || item.media_type;
+        if (type !== "movie" && type !== "tv") return;
 
-        const title = item.title || item.name;
+        const title = item.title || item.name || "Untitled";
         const year = (item.release_date || item.first_air_date || "").slice(0, 4);
         const rating = item.vote_average ? `★ ${item.vote_average.toFixed(1)}` : "";
-        
-        const link = type === "movie" 
-          ? `movies.html?id=${item.id}` 
+        const poster = item.poster_path ? `${IMG_BASE}${item.poster_path}` : FALLBACK_POSTER;
+        const link = type === "movie"
+          ? `movies.html?id=${item.id}`
           : `tv.html?id=${item.id}&s=1&e=1`;
 
         const card = document.createElement("a");
         card.className = "card";
         card.href = link;
         card.innerHTML = `
-          <img src="${IMG_BASE}${item.poster_path}" alt="${title}" loading="lazy">
+          <img src="${poster}" alt="${title}" loading="lazy" onerror="this.src='${FALLBACK_POSTER}'">
           <div class="card-info">
             <div class="card-title">${title}</div>
             <div class="card-meta">${year} • ${rating}</div>
@@ -278,108 +278,52 @@
       });
     }
 
-    loadCards("movie", "movies-grid");
-    loadCards("tv", "tv-grid");
-  </script>
-
-</body>
-</html>
-  <script>
-    // Automatically locks the game/video player iframe so it can't open uncloaked tabs
-    const frame = document.getElementById("videoFrame");
-    if (frame) {
-      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock");
+    async function loadTrending(type, containerId) {
+      try {
+        const res = await fetch(`https://themoviedb.org{type}/week?api_key=${API_KEY}`);
+        const data = await res.json();
+        renderCards(data.results, document.getElementById(containerId), type);
+      } catch (err) {
+        document.getElementById(containerId).innerHTML = "<p style='color:#f66;'>Failed to load TMDB data.</p>";
+      }
     }
-  </script>
-</body>
-</html>
-  <script>
-    (function setupFullscreenAndSandbox() {
-      const frame = document.getElementById("videoFrame");
-      const playerTop = document.querySelector(".player-top");
 
-      // 1. Lock the iframe sandbox so games can't open uncloaked tabs
-      if (frame) {
-        frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-fullscreen");
-      }
+    async function searchTitles() {
+      const query = document.getElementById("search-input").value.trim();
+      if (!query) return;
+      const res = await fetch(`https://themoviedb.org{API_KEY}&query=${encodeURIComponent(query)}`);
+      const data = await res.json();
 
-      // 2. Automatically inject a Fullscreen button next to the Close button
-      if (playerTop && frame && !document.getElementById("fsBtn")) {
-        const closeBtn = playerTop.querySelector("button");
-        const btnWrap = document.createElement("div");
-        btnWrap.style.cssText = "display:flex;gap:8px;align-items:center;";
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      document.getElementById("search-section").classList.add("active");
+      renderCards(data.results, document.getElementById("search-grid"));
+    }
 
-        const fsBtn = document.createElement("button");
-        fsBtn.id = "fsBtn";
-        fsBtn.textContent = "⛶ Fullscreen";
-        fsBtn.onclick = () => {
-          if (frame.requestFullscreen) {
-            frame.requestFullscreen();
-          } else if (frame.webkitRequestFullscreen) {
-            frame.webkitRequestFullscreen();
-          }
-        };
+    // ==========================================
+    // 2. WORKING TOP NAVIGATION TABS
+    // ==========================================
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
 
-        if (closeBtn) {
-          playerTop.insertBefore(btnWrap, closeBtn);
-          btnWrap.appendChild(fsBtn);
-          btnWrap.appendChild(closeBtn);
+        const target = btn.getAttribute("data-tab");
+        const searchSec = document.getElementById("search-section");
+        const moviesSec = document.getElementById("movies-section");
+        const tvSec = document.getElementById("tv-section");
+
+        searchSec.classList.remove("active");
+        if (target === "all") {
+          moviesSec.classList.add("active");
+          tvSec.classList.add("active");
+        } else if (target === "movies") {
+          moviesSec.classList.add("active");
+          tvSec.classList.remove("active");
+        } else if (target === "tv") {
+          moviesSec.classList.remove("active");
+          tvSec.classList.add("active");
         }
-      }
-    })();
-  </script>
-</body>
-</html>
-  <script>
-    (function setupAboutBlankLauncher() {
-      const navGroup = document.querySelector(".nav-group");
-      if (!navGroup || document.getElementById("blankBtn")) return;
+      });
+    });
 
-      // 1. Automatically create and add the button to your top bar
-      const blankBtn = document.createElement("button");
-      blankBtn.id = "blankBtn";
-      blankBtn.textContent = "about:blank";
-      blankBtn.title = "Open Volo in a cloaked about:blank tab";
-
-      blankBtn.onclick = () => {
-        // Don't re-launch if already inside about:blank
-        if (window.self !== window.top) {
-          alert("Volo is already running inside about:blank!");
-          return;
-        }
-
-        const win = window.open("about:blank", "_blank");
-        if (!win) {
-          alert("Popup blocked! Please allow popups for this site to use about:blank mode.");
-          return;
-        }
-
-        // Apply your saved Tab Cloak title & icon to the new about:blank tab
-        const saved = JSON.parse(
-          localStorage.getItem("volo_cloak") ||
-          '{"title":"StudyChase - Social Studies Math Science Language Arts Spanish French & More","domain":"khanacademy.org"}'
-        );
-
-        win.document.title = saved.title;
-        const icon = win.document.createElement("link");
-        icon.rel = "icon";
-        icon.href = `https://google.com{saved.domain}&sz=64`;
-        win.document.head.appendChild(icon);
-
-        // Load Volo full-screen inside the about:blank window
-        const iframe = win.document.createElement("iframe");
-        iframe.src = window.location.href;
-        iframe.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:none;margin:0;padding:0;";
-        win.document.body.style.margin = "0";
-        win.document.body.appendChild(iframe);
-
-        // Replace the original tab with a real study site
-        window.location.replace("https://khanacademy.org");
-      };
-
-      navGroup.appendChild(blankBtn);
-    })();
-  </script>
-</body>
-</html>
 
