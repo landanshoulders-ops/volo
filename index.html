@@ -177,4 +177,111 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Hub</title>
+  <style>
+    body {
+      background-color: #111;
+      color: #fff;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      margin-top: 30px;
+      border-left: 4px solid #16A085;
+      padding-left: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card {
+      background: #1c1c1c;
+      border-radius: 8px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #fff;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.05);
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      display: block;
+    }
+    .card-info {
+      padding: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin: 0 0 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Trending Movies</h2>
+  <div id="movies-grid" class="grid"></div>
+
+  <h2>Trending TV Shows</h2>
+  <div id="tv-grid" class="grid"></div>
+
+  <script>
+    const API_KEY = 68ea76607107b7d940aa4c8d5a8414ad
+    const IMG_BASE = "https://tmdb.org";
+
+    async function loadCards(type, containerId) {
+      const res = await fetch(`https://themoviedb.org{type}/week?api_key=${API_KEY}`);
+      const data = await res.json();
+      const grid = document.getElementById(containerId);
+
+      data.results.forEach(item => {
+        if (!item.poster_path) return;
+
+        const title = item.title || item.name;
+        const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+        const rating = item.vote_average ? `★ ${item.vote_average.toFixed(1)}` : "";
+        
+        const link = type === "movie" 
+          ? `movies.html?id=${item.id}` 
+          : `tv.html?id=${item.id}&s=1&e=1`;
+
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = link;
+        card.innerHTML = `
+          <img src="${IMG_BASE}${item.poster_path}" alt="${title}" loading="lazy">
+          <div class="card-info">
+            <div class="card-title">${title}</div>
+            <div class="card-meta">${year} • ${rating}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    loadCards("movie", "movies-grid");
+    loadCards("tv", "tv-grid");
+  </script>
+
+</body>
+</html>
 
