@@ -192,9 +192,10 @@
     });
 
     // 3. MOVIES & TV SEARCH + POSTERS
-    const API_KEY = "PASTE_YOUR_KEY_HERE";
-    const IMG_BASE = "https://tmdb.org";
-    const FALLBACK_POSTER = "https://placeholder.com";
+    const API_KEY = 68ea76607107b7d940aa4c8d5a8414ad
+    const IMG_BASE = "https://" + "image.tmdb.org/t/p/w500";
+    const API_BASE = "https://" + "api.themoviedb.org/3/search/";
+    const FALLBACK_POSTER = "https://" + "https://placeholder.com";
     let activeCategory = "multi";
 
     document.querySelectorAll("[data-subtab]").forEach(btn => {
@@ -246,5 +247,3 @@
         card.href = link;
 
         const img = document.createElement("img");
-        img.src = poster;
-        img.alt = title;
