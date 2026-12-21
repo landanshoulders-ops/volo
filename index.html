@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stream Hub</title>
+  <title>StudyChase</title>
   <link id="dynamic-favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
   <style>
     * { box-sizing: border-box; }
@@ -14,7 +14,6 @@
       margin: 0;
       padding: 20px;
     }
-    /* Top Header & Clickable Navigation Tabs */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -33,7 +32,7 @@
     header h1 {
       margin: 0 10px 0 0;
       font-size: 22px;
-      color: #16A085;
+      color: var(--accent, #16A085);
     }
     .nav-btn {
       background: #1c1c1c;
@@ -51,14 +50,11 @@
       transition: background 0.2s, border-color 0.2s;
     }
     .nav-btn:hover, .nav-btn.active {
-      background: #16A085;
-      border-color: #16A085;
+      background: var(--accent, #16A085);
+      border-color: var(--accent, #16A085);
       color: #fff;
     }
-    .search-box {
-      display: flex;
-      gap: 8px;
-    }
+    .search-box { display: flex; gap: 8px; }
     #search-input {
       background: #1c1c1c;
       border: 1px solid #444;
@@ -69,7 +65,7 @@
       font-size: 14px;
     }
     #search-btn {
-      background: #16A085;
+      background: var(--accent, #16A085);
       border: none;
       color: #fff;
       padding: 8px 14px;
@@ -77,15 +73,13 @@
       cursor: pointer;
       font-weight: bold;
     }
-    /* Tab Sections */
     .tab-section { display: none; }
     .tab-section.active { display: block; }
     h2 {
       margin-top: 24px;
-      border-left: 4px solid #16A085;
+      border-left: 4px solid var(--accent, #16A085);
       padding-left: 10px;
     }
-    /* Poster Cards Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -119,71 +113,6 @@
       text-overflow: ellipsis;
     }
     .card-meta { font-size: 12px; color: #aaa; }
-
-    /* Settings Modal & Cloak Picker */
-    #settings-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 10000;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    #settings-modal.open { display: flex; }
-    .modal-box {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 440px;
-      padding: 22px;
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      border-bottom: 1px solid #2c2c2c;
-      padding-bottom: 10px;
-    }
-    .modal-header h3 { margin: 0; color: #16A085; }
-    .close-modal {
-      background: none;
-      border: none;
-      color: #aaa;
-      font-size: 20px;
-      cursor: pointer;
-    }
-    .cloak-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .cloak-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #242424;
-      border: 1px solid #3a3a3a;
-      color: #fff;
-      padding: 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      text-align: left;
-    }
-    .cloak-option:hover, .cloak-option.selected {
-      border-color: #16A085;
-      background: #1f332f;
-    }
-    .cloak-option img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
   </style>
 </head>
 <body>
@@ -194,7 +123,7 @@
       <button type="button" class="nav-btn active" data-tab="all">Home</button>
       <button type="button" class="nav-btn" data-tab="movies">Movies</button>
       <button type="button" class="nav-btn" data-tab="tv">TV Shows</button>
-      <a href="proxy.html" class="nav-btn">Proxy</a>
+      <a href="games.html" class="nav-btn">🎮 Games</a>
       <button type="button" class="nav-btn" id="about-blank-btn">about:blank</button>
       <button type="button" class="nav-btn" id="open-settings-btn">⚙️ Settings</button>
     </div>
@@ -205,50 +134,30 @@
     </div>
   </header>
 
-  <!-- Search Results Section -->
   <div id="search-section" class="tab-section">
     <h2>Search Results</h2>
     <div id="search-grid" class="grid"></div>
   </div>
 
-  <!-- Movies Section -->
   <div id="movies-section" class="tab-section active">
     <h2>Trending Movies</h2>
     <div id="movies-grid" class="grid"></div>
   </div>
 
-  <!-- TV Shows Section -->
   <div id="tv-section" class="tab-section active">
     <h2>Trending TV Shows</h2>
     <div id="tv-grid" class="grid"></div>
   </div>
 
-  <!-- Settings Modal (Tab Cloak Inside Settings) -->
-  <div id="settings-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>⚙️ Settings — Tab Cloak</h3>
-        <button type="button" class="close-modal" id="close-settings-btn">✕</button>
-      </div>
-      <p style="font-size: 13px; color: #bbb; margin-top: 0;">
-        Choose a cloak below to change the browser tab title and icon:
-      </p>
-      <div class="cloak-grid" id="cloak-list"></div>
-    </div>
-  </div>
-
   <script>
-    // ==========================================
-    // 1. TMDB API SETUP (Paste your key below)
-    // ==========================================
     const API_KEY = 68ea76607107b7d940aa4c8d5a8414ad
-    const IMG_BASE = api.themoviedb.org
+    const IMG_BASE = "https://tmdb.org";
     const FALLBACK_POSTER = "https://placeholder.com";
 
     function renderCards(items, grid, forcedType = null) {
       grid.innerHTML = "";
       if (!items || items.length === 0) {
-        grid.innerHTML = "<p style='color:#aaa;'>No titles found. Check your TMDB API key.</p>";
+        grid.innerHTML = "<p style='color:#f66;'>No titles loaded — check that your TMDB API key is pasted on line 142.</p>";
         return;
       }
 
@@ -284,7 +193,7 @@
         const data = await res.json();
         renderCards(data.results, document.getElementById(containerId), type);
       } catch (err) {
-        document.getElementById(containerId).innerHTML = "<p style='color:#f66;'>Failed to load TMDB data.</p>";
+        document.getElementById(containerId).innerHTML = "<p style='color:#f66;'>Failed to connect to TMDB.</p>";
       }
     }
 
@@ -299,36 +208,14 @@
       renderCards(data.results, document.getElementById("search-grid"));
     }
 
-    // ==========================================
-    // 2. WORKING TOP NAVIGATION TABS
-    // ==========================================
-    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
+    document.getElementById("search-input").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") searchTitles();
+    });
 
-        const target = btn.getAttribute("data-tab");
-        const searchSec = document.getElementById("search-section");
-        const moviesSec = document.getElementById("movies-section");
-        const tvSec = document.getElementById("tv-section");
+    loadTrending("movie", "movies-grid");
+    loadTrending("tv", "tv-grid");
+  </script>
 
-        searchSec.classList.remove("active");
-        if (target === "all") {
-          moviesSec.classList.add("active");
-          tvSec.classList.add("active");
-        } else if (target === "movies") {
-          moviesSec.classList.add("active");
-          tvSec.classList.remove("active");
-        } else if (target === "tv") {
-          moviesSec.classList.remove("active");
-          tvSec.classList.add("active");
-        }
-      });
-    });  • <script src="settings.js"></script>
-• Line 328: <script src="music.js"></script>
-• Line 329: <script src="buttons.js"></script>
-• Line 330: </body>
-• Line 331: </html>
   <script src="settings.js"></script>
   <script src="music.js"></script>
   <script src="buttons.js"></script>
