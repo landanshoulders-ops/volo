@@ -1,6 +1,3 @@
-// ==========================================
-// 1. FORCE BUTTONS TO BE CLICKABLE (CSS FIX)
-// ==========================================
 const btnFixStyle = document.createElement("style");
 btnFixStyle.textContent = `
   button, .nav-btn, .s-btn, .s-tab, .s-card-btn, .game-card, .card, .music-btn {
@@ -21,11 +18,8 @@ btnFixStyle.textContent = `
 `;
 document.head.appendChild(btnFixStyle);
 
-// ==========================================
-// 2. UNIVERSAL CLICK HANDLER FOR ALL BUTTONS
-// ==========================================
 document.addEventListener("click", (e) => {
-  // --- Top Navigation Tabs (Home / Movies / TV) ---
+  // Top Navigation Tabs (Home / Movies / TV Shows)
   const tabBtn = e.target.closest(".nav-btn[data-tab]");
   if (tabBtn) {
     document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
@@ -52,21 +46,21 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // --- Open Settings Modal Button ---
+  // Open Settings Modal
   if (e.target.closest("#open-settings-btn")) {
     const modal = document.getElementById("settings-modal");
     if (modal) modal.classList.add("open");
     return;
   }
 
-  // --- Close Settings Modal Button ---
+  // Close Settings Modal
   if (e.target.closest("#s-close-btn") || e.target.closest("#close-settings-btn")) {
     const modal = document.getElementById("settings-modal");
     if (modal) modal.classList.remove("open");
     return;
   }
 
-  // --- Settings Sub-Tabs (Wallpaper / Cloaking / Shortcuts / About) ---
+  // Settings Sub-Tabs (Wallpaper / Cloaking / Shortcuts / About)
   const sTab = e.target.closest(".s-tab[data-panel]");
   if (sTab) {
     document.querySelectorAll(".s-tab[data-panel]").forEach(t => t.classList.remove("active"));
@@ -77,7 +71,7 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // --- about:blank Launcher Button ---
+  // about:blank Launcher
   if (e.target.closest("#about-blank-btn")) {
     const win = window.open("about:blank", "_blank");
     if (!win) {
@@ -100,10 +94,9 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // --- Search Button ---
+  // Search Button
   if (e.target.closest("#search-btn") && typeof searchTitles === "function") {
     searchTitles();
     return;
   }
 });
-
