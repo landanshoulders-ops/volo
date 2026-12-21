@@ -39,15 +39,39 @@ musicStyle.textContent = `
     background: var(--accent, #16A085);
     border-color: var(--accent, #16A085);
   }
-  #track-select {
-    width: 100%;
-    background: #111;
-    color: var(--accent, #16A085);
-    border: 1px solid #3f3f46;
-    padding: 10px;
+  /* Now Playing Cover + Info */
+  .now-playing-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #121215;
+    border: 1px solid #27272a;
+    padding: 14px;
+    border-radius: 10px;
+    flex-wrap: wrap;
+  }
+  #now-playing-cover {
+    width: 96px;
+    height: 96px;
     border-radius: 8px;
+    object-fit: cover;
+    background: #222;
+    flex-shrink: 0;
+  }
+  .now-playing-meta {
+    flex: 1;
+    min-width: 180px;
+  }
+  #now-playing-title {
+    font-size: 16px;
     font-weight: bold;
-    font-size: 14px;
+    margin: 0 0 4px;
+    color: #fff;
+  }
+  #now-playing-artist {
+    font-size: 13px;
+    color: #a1a1aa;
+    margin: 0;
   }
   .music-controls-row {
     display: flex;
@@ -69,28 +93,86 @@ musicStyle.textContent = `
   #music-seek { flex: 1; }
   #music-vol { width: 90px; }
   #music-status { font-size: 12px; color: #a1a1aa; }
+
+  /* Clickable Cover Grid */
+  .music-cover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .music-cover-item {
+    background: #121215;
+    border: 1px solid #27272a;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .music-cover-item:hover, .music-cover-item.active {
+    transform: translateY(-3px);
+    border-color: var(--accent, #16A085);
+  }
+  .music-cover-item img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    background: #222;
+  }
+  .music-cover-info {
+    padding: 8px;
+  }
+  .music-cover-title {
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .music-cover-author {
+    font-size: 11px;
+    color: #a1a1aa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
 `;
 document.head.appendChild(musicStyle);
 
 const mount = document.getElementById("top-music-mount");
 if (mount) {
+  const DEFAULT_COVER = "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2318181b'/><text x='50' y='62' font-size='48' text-anchor='middle'>🎵</text></svg>";
+
   const musicCard = document.createElement("div");
   musicCard.id = "music-card";
   musicCard.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <h2 style="margin:0;border-left:4px solid var(--accent,#16A085);padding-left:10px;">🎵 VOLO Music (Invidious)</h2>
+      <h2 style="margin:0;border-left:4px solid var(--accent,#16A085);padding-left:10px;">🎵 VOLO Music</h2>
       <span id="music-status">Connecting to Invidious...</span>
     </div>
+
     <div class="music-top-row">
-      <input type="text" id="music-search" placeholder="Search songs, artists, or albums on Invidious...">
+      <input type="text" id="music-search" placeholder="Search songs, artists, or albums...">
       <button type="button" class="music-btn" id="music-search-btn">Search</button>
     </div>
-    <select id="track-select"><option>Loading music...</option></select>
+
+    <!-- Active Track Cover + Controls -->
+    <div class="now-playing-box">
+      <img id="now-playing-cover" src="${DEFAULT_COVER}" alt="Album Cover">
+      <div class="now-playing-meta">
+        <div id="now-playing-title">Select a track to play</div>
+        <div id="now-playing-artist">Invidious Audio</div>
+      </div>
+    </div>
+
     <div class="music-progress">
       <span id="current-time">0:00</span>
       <input type="range" id="music-seek" value="0" min="0" max="100">
       <span id="total-time">0:00</span>
     </div>
+
     <div class="music-controls-row">
       <button type="button" class="music-btn" id="prev-track">⏮ Prev</button>
       <button type="button" class="music-btn" id="play-pause" style="padding:10px 22px;">▶ Play</button>
@@ -98,10 +180,12 @@ if (mount) {
       <span style="margin-left:10px;">🔊</span>
       <input type="range" id="music-vol" min="0" max="1" step="0.05" value="0.5">
     </div>
+
+    <!-- Search Results Cover Grid -->
+    <div id="music-cover-grid" class="music-cover-grid"></div>
   `;
   mount.appendChild(musicCard);
 
-  // Public Invidious API instances (automatically rotates if one is down)
   const INVIDIOUS_INSTANCES = [
     "https://" + "inv.nadeko.net",
     "https://" + "invidious.nerdvpn.de",
@@ -115,7 +199,10 @@ if (mount) {
   let trackIndex = 0;
 
   const playBtn = document.getElementById("play-pause");
-  const trackSelect = document.getElementById("track-select");
+  const coverImg = document.getElementById("now-playing-cover");
+  const titleEl = document.getElementById("now-playing-title");
+  const artistEl = document.getElementById("now-playing-artist");
+  const coverGrid = document.getElementById("music-cover-grid");
   const seekEl = document.getElementById("music-seek");
   const curTimeEl = document.getElementById("current-time");
   const totTimeEl = document.getElementById("total-time");
@@ -133,34 +220,49 @@ if (mount) {
           statusEl.textContent = "Server: " + host.replace("https://", "");
           return await res.json();
         }
-      } catch (e) {
-        // Try next instance
-      }
+      } catch (e) {}
     }
     throw new Error("All Invidious instances busy");
+  }
+
+  function renderCoverGrid() {
+    coverGrid.innerHTML = "";
+    playlist.forEach((track, i) => {
+      const card = document.createElement("div");
+      card.className = "music-cover-item" + (i === trackIndex ? " active" : "");
+      card.innerHTML = `
+        <img src="${track.cover}" alt="${track.title}" loading="lazy" onerror="this.src='${DEFAULT_COVER}'">
+        <div class="music-cover-info">
+          <div class="music-cover-title">${track.title}</div>
+          <div class="music-cover-author">${track.author}</div>
+        </div>
+      `;
+      card.onclick = () => loadTrack(i, true);
+      coverGrid.appendChild(card);
+    });
   }
 
   async function searchInvidious(query = "lofi hip hop radio") {
     statusEl.textContent = "Searching Invidious...";
     try {
       const results = await fetchFromInvidious("/api/v1/search?q=" + encodeURIComponent(query) + "&type=video");
-      playlist = (results || []).slice(0, 25).map(v => ({
-        id: v.videoId,
-        title: v.title + " — " + (v.author || "Unknown")
-      }));
+      playlist = (results || []).slice(0, 16).map(v => {
+        // Grab high-quality thumbnail from Invidious API or fallback to instance thumbnail proxy
+        const thumbObj = (v.videoThumbnails || []).find(t => t.quality === "high" || t.quality === "medium") || (v.videoThumbnails || [])[0];
+        const coverUrl = thumbObj ? thumbObj.url : (activeInstance + "/vi/" + v.videoId + "/hqdefault.jpg");
 
-      trackSelect.innerHTML = "";
-      playlist.forEach((track, i) => {
-        const opt = document.createElement("option");
-        opt.value = i;
-        opt.textContent = track.title;
-        trackSelect.appendChild(opt);
+        return {
+          id: v.videoId,
+          title: v.title,
+          author: v.author || "Unknown Artist",
+          cover: coverUrl
+        };
       });
 
+      renderCoverGrid();
       if (playlist.length > 0) loadTrack(0, query !== "lofi hip hop radio");
     } catch (err) {
       statusEl.textContent = "Invidious API unreachable — try again";
-      trackSelect.innerHTML = "<option>No tracks loaded</option>";
     }
   }
 
@@ -168,20 +270,24 @@ if (mount) {
     if (playlist.length === 0) return;
     trackIndex = (index + playlist.length) % playlist.length;
     const track = playlist[trackIndex];
-    trackSelect.value = trackIndex;
+
+    // Update Now Playing Cover & Text immediately
+    coverImg.src = track.cover;
+    coverImg.onerror = () => { coverImg.src = DEFAULT_COVER; };
+    titleEl.textContent = track.title;
+    artistEl.textContent = track.author;
+    renderCoverGrid();
+
     statusEl.textContent = "Fetching audio stream...";
 
     try {
-      // Fetch direct audio-only stream from Invidious video endpoint
       const data = await fetchFromInvidious("/api/v1/videos/" + track.id);
       const audioFormats = (data.adaptiveFormats || []).filter(f => f.type && f.type.startsWith("audio/"));
-      // Pick highest bitrate M4A/MP4 audio for best browser compatibility
       const bestAudio = audioFormats.find(f => f.container === "m4a") || audioFormats[0];
 
       if (bestAudio && bestAudio.url) {
         audio.src = bestAudio.url;
       } else {
-        // Fallback to Invidious local proxy stream
         audio.src = activeInstance + "/latest_version?id=" + track.id + "&itag=140&local=true";
       }
 
@@ -192,7 +298,7 @@ if (mount) {
         playBtn.textContent = "▶ Play";
       }
     } catch (err) {
-      statusEl.textContent = "Stream blocked on this track — try Next";
+      statusEl.textContent = "Stream blocked on this track — click another cover";
       playBtn.textContent = "▶ Play";
     }
   }
@@ -213,30 +319,5 @@ if (mount) {
 
   document.getElementById("prev-track").onclick = () => loadTrack(trackIndex - 1, true);
   document.getElementById("next-track").onclick = () => loadTrack(trackIndex + 1, true);
-  trackSelect.onchange = () => loadTrack(parseInt(trackSelect.value, 10), true);
   audio.onended = () => loadTrack(trackIndex + 1, true);
 
-  document.getElementById("music-search-btn").onclick = () => {
-    const q = document.getElementById("music-search").value.trim();
-    if (q) searchInvidious(q);
-  };
-  document.getElementById("music-search").onkeypress = (e) => {
-    if (e.key === "Enter") document.getElementById("music-search-btn").click();
-  };
-
-  audio.ontimeupdate = () => {
-    const fmt = s => isNaN(s) ? "0:00" : Math.floor(s / 60) + ":" + Math.floor(s % 60).toString().padStart(2, "0");
-    curTimeEl.textContent = fmt(audio.currentTime);
-    totTimeEl.textContent = fmt(audio.duration);
-    if (audio.duration) seekEl.value = (audio.currentTime / audio.duration) * 100;
-  };
-  seekEl.oninput = () => {
-    if (audio.duration) audio.currentTime = (seekEl.value / 100) * audio.duration;
-  };
-  document.getElementById("music-vol").oninput = e => {
-    audio.volume = e.target.value;
-  };
-
-  audio.volume = 0.5;
-  searchInvidious();
-}
