@@ -164,7 +164,7 @@
   </div>
 
   <script>
-    // 1. LIVE CLOCK (Runs first so nothing can block it)
+    // 1. LIVE CLOCK
     function updateClock() {
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -176,7 +176,7 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // 2. TOP TAB SWITCHING (Home / Movies & TV / Music)
+    // 2. VIEW SWITCHING (Home / Movies & TV / Music)
     function switchView(targetId) {
       document.querySelectorAll(".main-view").forEach(v => v.classList.remove("active"));
       const targetEl = document.getElementById(targetId);
@@ -191,8 +191,8 @@
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    // 3. MOVIES & TV SEARCH
-    const API_KEY = 68ea76607107b7d940aa4c8d5a8414ad
+    // 3. MOVIES & TV SEARCH + POSTERS
+    const API_KEY = "PASTE_YOUR_KEY_HERE";
     const IMG_BASE = "https://tmdb.org";
     const FALLBACK_POSTER = "https://placeholder.com";
     let activeCategory = "multi";
@@ -247,3 +247,4 @@
 
         const img = document.createElement("img");
         img.src = poster;
+        img.alt = title;
