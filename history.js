@@ -13,7 +13,6 @@
 
   const s = params.get("s") || 1;
   const e = params.get("e") || 1;
-  // Use passed title if available, otherwise fallback to ID
   const rawTitle = params.get("title") || (isMovie ? `Movie #${id}` : `TV Show #${id}`);
   const subtitle = isMovie ? "Movie" : `Season ${s} • Episode ${e}`;
   const url = `${isMovie ? "movies.html" : "tv.html"}${window.location.search}`;
@@ -37,14 +36,41 @@
 })();
 
 // ==========================================
-// 2. RENDER CONTINUE WATCHING BAR ON HOME
+// 2. AUTO-INJECT & RENDER CONTINUE WATCHING
 // ==========================================
 function renderContinueWatching() {
-  const container = document.getElementById("continue-watching-wrap");
-  const grid = document.getElementById("continue-grid");
-  if (!container || !grid) return;
+  const homeHero = document.querySelector(".home-hero") || document.getElementById("home-view");
+  if (!homeHero) return;
 
+  let container = document.getElementById("continue-watching-wrap");
+
+  // Automatically create and attach the section if it doesn't exist yet
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "continue-watching-wrap";
+    container.style.cssText = "display:none; margin-top: 38px; text-align: left;";
+    container.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:16px;border-left:4px solid var(--accent, #16A085);padding-left:10px;">
+          ⏯ Continue Watching
+        </h3>
+        <button type="button" id="clear-cw-btn" class="nav-btn" style="padding:4px 10px;font-size:12px;">
+          Clear
+        </button>
+      </div>
+      <div id="continue-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;"></div>
+    `;
+    homeHero.appendChild(container);
+
+    document.getElementById("clear-cw-btn").onclick = () => {
+      localStorage.removeItem("volo_continue_watching");
+      renderContinueWatching();
+    };
+  }
+
+  const grid = document.getElementById("continue-grid");
   const history = JSON.parse(localStorage.getItem("volo_continue_watching") || "[]");
+
   if (history.length === 0) {
     container.style.display = "none";
     return;
@@ -55,11 +81,8 @@ function renderContinueWatching() {
 
   history.forEach((item, index) => {
     const card = document.createElement("div");
-    card.style.cssText = `
-      background: #18181b; border: 1px solid #27272a; border-radius: 10px;
-      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-      gap: 8px; text-align: left; position: relative;
-    `;
+    card.className = "card";
+    card.style.cssText = "padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left;";
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:start;gap:6px;">
         <a href="${item.url}" style="text-decoration:none;color:inherit;flex:1;">
@@ -81,4 +104,8 @@ function renderContinueWatching() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", renderContinueWatching);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", renderContinueWatching);
+} else {
+  renderContinueWatching();
+}
