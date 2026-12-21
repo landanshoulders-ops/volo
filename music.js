@@ -39,7 +39,6 @@ musicStyle.textContent = `
     background: var(--accent, #16A085);
     border-color: var(--accent, #16A085);
   }
-  /* Now Playing Cover + Info */
   .now-playing-box {
     display: flex;
     align-items: center;
@@ -93,8 +92,6 @@ musicStyle.textContent = `
   #music-seek { flex: 1; }
   #music-vol { width: 90px; }
   #music-status { font-size: 12px; color: #a1a1aa; }
-
-  /* Clickable Cover Grid */
   .music-cover-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
@@ -154,11 +151,10 @@ if (mount) {
     </div>
 
     <div class="music-top-row">
-      <input type="text" id="music-search" placeholder="Search songs, artists, or albums...">
+      <input type="text" id="music-search" placeholder="Search artist or song name...">
       <button type="button" class="music-btn" id="music-search-btn">Search</button>
     </div>
 
-    <!-- Active Track Cover + Controls -->
     <div class="now-playing-box">
       <img id="now-playing-cover" src="${DEFAULT_COVER}" alt="Album Cover">
       <div class="now-playing-meta">
@@ -181,7 +177,6 @@ if (mount) {
       <input type="range" id="music-vol" min="0" max="1" step="0.05" value="0.5">
     </div>
 
-    <!-- Search Results Cover Grid -->
     <div id="music-cover-grid" class="music-cover-grid"></div>
   `;
   mount.appendChild(musicCard);
@@ -190,7 +185,7 @@ if (mount) {
     "https://" + "inv.nadeko.net",
     "https://" + "invidious.nerdvpn.de",
     "https://" + "yewtu.be",
-    "https://" + "https://privacyredirect.com"
+    "https://" + "inv.tux.pizza"
   ];
 
   const audio = new Audio();
@@ -242,13 +237,19 @@ if (mount) {
     });
   }
 
-  async function searchInvidious(query = "lofi hip hop radio") {
-    statusEl.textContent = "Searching Invidious...";
+  async function searchInvidious(query = "lofi hip hop radio", isUserSearch = false) {
+    statusEl.textContent = "Searching for \"" + query + "\"...";
+    coverGrid.innerHTML = "<p style='color:#a1a1aa;grid-column:1/-1;text-align:center;'>Loading covers...</p>";
+
     try {
-      const results = await fetchFromInvidious("/api/v1/search?q=" + encodeURIComponent(query) + "&type=video");
-      playlist = (results || []).slice(0, 16).map(v => {
-        // Grab high-quality thumbnail from Invidious API or fallback to instance thumbnail proxy
-        const thumbObj = (v.videoThumbnails || []).find(t => t.quality === "high" || t.quality === "medium") || (v.videoThumbnails || [])[0];
+      // Append 'audio' on user searches so songs/tracks rank above non-music videos
+      const searchQuery = isUserSearch ? query + " audio" : query;
+      const results = await fetchFromInvidious("/api/v1/search?q=" + encodeURIComponent(searchQuery) + "&type=video");
+      const items = results || [];
+
+      playlist = items.slice(0, 16).map(v => {
+        const thumbs = v.videoThumbnails || [];
+        const thumbObj = thumbs.find(t => t.quality === "high" || t.quality === "medium") || thumbs[0];
         const coverUrl = thumbObj ? thumbObj.url : (activeInstance + "/vi/" + v.videoId + "/hqdefault.jpg");
 
         return {
@@ -260,9 +261,14 @@ if (mount) {
       });
 
       renderCoverGrid();
-      if (playlist.length > 0) loadTrack(0, query !== "lofi hip hop radio");
+      if (playlist.length > 0) {
+        loadTrack(0, isUserSearch);
+      } else {
+        coverGrid.innerHTML = "<p style='color:#a1a1aa;grid-column:1/-1;text-align:center;'>No songs found.</p>";
+      }
     } catch (err) {
       statusEl.textContent = "Invidious API unreachable — try again";
+      coverGrid.innerHTML = "<p style='color:#f66;grid-column:1/-1;text-align:center;'>Could not reach Invidious servers.</p>";
     }
   }
 
@@ -271,18 +277,18 @@ if (mount) {
     trackIndex = (index + playlist.length) % playlist.length;
     const track = playlist[trackIndex];
 
-    // Update Now Playing Cover & Text immediately
     coverImg.src = track.cover;
     coverImg.onerror = () => { coverImg.src = DEFAULT_COVER; };
     titleEl.textContent = track.title;
     artistEl.textContent = track.author;
     renderCoverGrid();
 
-    statusEl.textContent = "Fetching audio stream...";
+    statusEl.textContent = "Loading audio stream...";
 
     try {
       const data = await fetchFromInvidious("/api/v1/videos/" + track.id);
-      const audioFormats = (data.adaptiveFormats || []).filter(f => f.type && f.type.startsWith("audio/"));
+      const formats = data.adaptiveFormats || [];
+      const audioFormats = formats.filter(f => f.type && f.type.startsWith("audio/"));
       const bestAudio = audioFormats.find(f => f.container === "m4a") || audioFormats[0];
 
       if (bestAudio && bestAudio.url) {
@@ -312,12 +318,3 @@ if (mount) {
       audio.play();
       playBtn.textContent = "⏸ Pause";
     } else {
-      audio.pause();
-      playBtn.textContent = "▶ Play";
-    }
-  };
-
-  document.getElementById("prev-track").onclick = () => loadTrack(trackIndex - 1, true);
-  document.getElementById("next-track").onclick = () => loadTrack(trackIndex + 1, true);
-  audio.onended = () => loadTrack(trackIndex + 1, true);
-
