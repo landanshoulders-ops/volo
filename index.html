@@ -14,7 +14,6 @@
       margin: 0;
       padding: 20px;
     }
-    /* Glassmorphism Top Navbar */
     header {
       max-width: 1100px;
       margin: 0 auto;
@@ -29,7 +28,7 @@
       border: 1px solid #27272a;
       border-radius: 12px;
     }
-    .brand-nav {
+    .brand-nav, .right-tools {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -72,128 +71,45 @@
       border-radius: 8px;
       font-variant-numeric: tabular-nums;
     }
-
-    /* Views */
-    .main-view {
-      display: none;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+    .main-view { display: none; max-width: 1100px; margin: 0 auto; }
     .main-view.active { display: block; }
 
-    /* Clean Centered Hero (tungtung.best style) */
-    .home-hero {
-      text-align: center;
-      max-width: 620px;
-      margin: 90px auto 40px;
-    }
+    .home-hero { text-align: center; max-width: 620px; margin: 85px auto 40px; }
     .hero-logo {
-      font-size: 64px;
-      font-weight: 900;
-      letter-spacing: 6px;
-      margin: 0;
+      font-size: 64px; font-weight: 900; letter-spacing: 6px; margin: 0;
       color: var(--accent, #16A085);
       text-shadow: 0 0 30px rgba(22, 160, 133, 0.25);
     }
-    .hero-clock {
-      font-size: 20px;
-      font-weight: 600;
-      color: #d4d4d8;
-      margin: 8px 0 6px;
-      font-variant-numeric: tabular-nums;
-    }
-    .hero-date {
-      font-size: 13px;
-      color: #71717a;
-      margin-bottom: 28px;
-    }
-    .quick-launch {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .quick-launch .nav-btn {
-      padding: 12px 22px;
-      font-size: 15px;
-      border-radius: 10px;
-    }
+    .hero-clock { font-size: 20px; font-weight: 600; color: #d4d4d8; margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
+    .hero-date { font-size: 13px; color: #71717a; margin-bottom: 28px; }
+    .quick-launch { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .quick-launch .nav-btn { padding: 12px 22px; font-size: 15px; border-radius: 10px; }
 
-    /* Unified Movies & TV View */
-    .media-header {
-      max-width: 660px;
-      margin: 32px auto 20px;
-      text-align: center;
-    }
-    .sub-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .search-box {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-    }
+    .media-header { max-width: 660px; margin: 32px auto 20px; text-align: center; }
+    .sub-tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .search-box { display: flex; gap: 8px; justify-content: center; }
     #search-input {
-      background: #18181b;
-      border: 1px solid #3f3f46;
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      width: 100%;
-      font-size: 15px;
-      outline: none;
+      background: #18181b; border: 1px solid #3f3f46; color: #fff;
+      padding: 12px 16px; border-radius: 10px; width: 100%; font-size: 15px; outline: none;
     }
     #search-input:focus { border-color: var(--accent, #16A085); }
     #search-btn {
-      background: var(--accent, #16A085);
-      border: none;
-      color: #fff;
-      padding: 12px 22px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 15px;
+      background: var(--accent, #16A085); border: none; color: #fff;
+      padding: 12px 22px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 15px;
     }
     .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 16px;
-      margin-top: 24px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px; margin-top: 24px;
     }
     .card {
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 10px;
-      overflow: hidden;
-      text-decoration: none;
-      color: #fff;
-      transition: transform 0.2s, border-color 0.2s;
-      display: block;
+      background: #18181b; border: 1px solid #27272a; border-radius: 10px;
+      overflow: hidden; text-decoration: none; color: #fff;
+      transition: transform 0.2s, border-color 0.2s; display: block;
     }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: var(--accent, #16A085);
-    }
-    .card img {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      object-fit: cover;
-      display: block;
-      background: #222;
-    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent, #16A085); }
+    .card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background: #222; }
     .card-info { padding: 10px; }
-    .card-title {
-      font-size: 14px;
-      font-weight: bold;
-      margin: 0 0 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .card-title { font-size: 14px; font-weight: bold; margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-meta { font-size: 12px; color: #a1a1aa; }
   </style>
 </head>
@@ -204,30 +120,29 @@
       <h1>VOLO</h1>
       <button type="button" class="nav-btn active" data-view="home-view">Home</button>
       <button type="button" class="nav-btn" data-view="media-view">🎬 Movies & TV</button>
+      <button type="button" class="nav-btn" data-view="music-view">🎵 Music</button>
       <a href="games.html" class="nav-btn">🎮 Games</a>
-      <a href="servers.html" class="nav-btn">🖥️ Servers</a>
+    </div>
+    <div class="right-tools">
+      <div id="live-clock">--:--:--</div>
       <button type="button" class="nav-btn" id="about-blank-btn">about:blank</button>
       <button type="button" class="nav-btn" id="open-settings-btn">⚙️ Settings</button>
     </div>
-    <div id="live-clock">12:00:00 PM</div>
   </header>
 
-  <!-- HOME VIEW -->
   <div id="home-view" class="main-view active">
     <div class="home-hero">
       <h2 class="hero-logo">VOLO</h2>
-      <div class="hero-clock" id="hero-clock">12:00:00 PM</div>
+      <div class="hero-clock" id="hero-clock">--:--:--</div>
       <div class="hero-date" id="hero-date">Loading date...</div>
       <div class="quick-launch">
         <button type="button" class="nav-btn active" data-view="media-view">🎬 Movies & TV</button>
+        <button type="button" class="nav-btn" data-view="music-view">🎵 Music</button>
         <a href="games.html" class="nav-btn">🎮 Games</a>
-        <a href="servers.html" class="nav-btn">🖥️ Servers</a>
-        <button type="button" class="nav-btn" id="hero-settings-btn">⚙️ Settings</button>
       </div>
     </div>
   </div>
 
-  <!-- UNIFIED MOVIES & TV VIEW -->
   <div id="media-view" class="main-view">
     <div class="media-header">
       <div class="sub-tabs">
@@ -241,12 +156,15 @@
         <button type="button" id="search-btn">Search</button>
       </div>
     </div>
-
     <div id="search-grid" class="grid"></div>
   </div>
 
+  <div id="music-view" class="main-view">
+    <div id="top-music-mount" style="max-width: 720px; margin: 36px auto;"></div>
+  </div>
+
   <script>
-    // Live Clock Updater
+    // 1. LIVE CLOCK (Runs first so nothing can block it)
     function updateClock() {
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -255,32 +173,29 @@
       document.getElementById("hero-clock").textContent = timeStr;
       document.getElementById("hero-date").textContent = dateStr;
     }
-    setInterval(updateClock, 1000);
     updateClock();
+    setInterval(updateClock, 1000);
 
-    // Wire Hero Settings button to open the same Settings modal
-    document.getElementById("hero-settings-btn").addEventListener("click", () => {
-      const modal = document.getElementById("settings-modal");
-      if (modal) modal.classList.add("open");
+    // 2. TOP TAB SWITCHING (Home / Movies & TV / Music)
+    function switchView(targetId) {
+      document.querySelectorAll(".main-view").forEach(v => v.classList.remove("active"));
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.add("active");
+
+      document.querySelectorAll("header [data-view]").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === targetId);
+      });
+    }
+
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
     });
 
-    // TMDB Search & Unified Movies/TV/Anime Logic
+    // 3. MOVIES & TV SEARCH
     const API_KEY = 68ea76607107b7d940aa4c8d5a8414ad
     const IMG_BASE = "https://tmdb.org";
     const FALLBACK_POSTER = "https://placeholder.com";
     let activeCategory = "multi";
-
-    document.querySelectorAll("[data-view]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const targetId = btn.dataset.view;
-        document.querySelectorAll(".main-view").forEach(v => v.classList.remove("active"));
-        document.getElementById(targetId).classList.add("active");
-
-        document.querySelectorAll("header [data-view]").forEach(b => {
-          b.classList.toggle("active", b.dataset.view === targetId);
-        });
-      });
-    });
 
     document.querySelectorAll("[data-subtab]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -295,7 +210,6 @@
           anime: "Search anime..."
         };
         document.getElementById("search-input").placeholder = placeholders[activeCategory];
-
         if (document.getElementById("search-input").value.trim()) searchTitles();
       });
     });
@@ -311,10 +225,7 @@
 
       items.forEach(item => {
         const isAnime = activeCategory === "anime";
-        const type = (activeCategory === "multi" || isAnime)
-          ? (item.media_type || "tv")
-          : activeCategory;
-
+        const type = (activeCategory === "multi" || isAnime) ? (item.media_type || "tv") : activeCategory;
         if (type !== "movie" && type !== "tv") return;
 
         if (isAnime && item.original_language !== "ja" && !(item.genre_ids && item.genre_ids.includes(16))) {
@@ -322,3 +233,17 @@
         }
 
         const title = item.title || item.name || "Untitled";
+        const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+        const rating = item.vote_average ? "★ " + item.vote_average.toFixed(1) : "";
+        const badge = type === "movie" ? "MOVIE" : "TV";
+        const poster = item.poster_path ? IMG_BASE + item.poster_path : FALLBACK_POSTER;
+        const link = type === "movie"
+          ? "movies.html?id=" + item.id + "&title=" + encodeURIComponent(title)
+          : "tv.html?id=" + item.id + "&s=1&e=1&title=" + encodeURIComponent(title);
+
+        const card = document.createElement("a");
+        card.className = "card";
+        card.href = link;
+
+        const img = document.createElement("img");
+        img.src = poster;
